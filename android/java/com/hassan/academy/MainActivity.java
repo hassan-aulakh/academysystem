@@ -33,7 +33,7 @@ import java.util.HashMap;
 
 public class MainActivity extends Activity {
 
-    private static final String HOST = "https://academy.local"\;
+    private static final String HOST = "https://academy.local";
     private WebView web;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
