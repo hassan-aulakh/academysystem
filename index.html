@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Academy</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f5fb;--card:#fff;--text:#141826;--muted:#7b8195;--line:#e9ebf3;--accent:#5b4b8a}
+html[data-theme="dark"]{--bg:#0e1016;--card:#171a22;--text:#e8eaf2;--muted:#8a90a6;--line:#252a36}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+#app{max-width:540px;margin:0 auto;padding:0 14px 100px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 10px}
+.aname{font-size:20px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:12px}
+.input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:14px;outline:none}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:13px}
+.btn.sm{padding:7px 10px;font-size:12px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:#ef4444}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:512px;background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;justify-content:space-around;padding:8px;z-index:5}
+.nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:6px 10px;border-radius:12px;cursor:pointer}
+.nav button.on{background:var(--accent);color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(10,12,20,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--card);width:100%;max-width:540px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 28px}
+.sheet h2{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.sheet .x{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.chip{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--line);color:var(--muted)}
+.chip.paid{background:#dcfce7;color:#166534}
+.chip.pend{background:#fef3c7;color:#92400e}
+.mcell{width:54px;text-align:center}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;color:currentColor}
+.tbl th,.tbl td{border:1px solid var(--line);padding:4px;text-align:center}
+.tbl td.left{text-align:left}
+.gridnav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gn{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px;font-weight:600;text-align:center}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{border-radius:16px;padding:12px;border:1px solid var(--line)}
+.stat .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.stat .val{font-size:19px;font-weight:800;margin-top:4px}
+.stat .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.st1{background:linear-gradient(135deg,#ffe9f2,#fff5f9)}
+.st2{background:linear-gradient(135deg,#e6fbf0,#f3fff9)}
+.st3{background:linear-gradient(135deg,#fff4e2,#fffaf1)}
+.st4{background:linear-gradient(135deg,#e8f1ff,#f4f9ff)}
+html[data-theme="dark"] .st1,html[data-theme="dark"] .st2,html[data-theme="dark"] .st3,html[data-theme="dark"] .st4{background:var(--card)}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tabs .tb{padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:12px;cursor:pointer;color:var(--text)}
+.tabs .tb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 0 2px}
+#printArea{display:none}
+.sheetprint{font-family:Georgia,serif;color:#000;background:#fff;padding:10px}
+.sheethead{text-align:center;margin-bottom:10px}
+.sheethead h1{font-size:19px;margin:4px 0;letter-spacing:.5px}
+.sheetsub{font-size:11px}
+.ptbl{width:100%;border-collapse:collapse;font-size:11px}
+.ptbl th,.ptbl td{border:1px solid #000;padding:3px 4px;text-align:center}
+.ptbl td.left{text-align:left}
+@media print{
+  #app,.nav,#modalRoot{display:none!important}
+  #printArea{display:block!important}
+  body{background:#fff}
+  @page{size:A4;margin:10mm}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<div id="printArea"></div>
+<script>
+'use strict'; if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const currentMonth=()=>todayStr().slice(0,7);
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthLabel=m=>{if(!m)return '-';const [y,mm]=m.split('-');return MN[parseInt(mm,10)-1]+' '+y;};
+const monthShort=m=>{const [,mm]=m.split('-');return MN[parseInt(mm,10)-1];};
+const monthShift=(m,d)=>{const [y,mm]=m.split('-').map(Number);const dt=new Date(y,mm-1+d,1);return dt.getFullYear()+'-'+pad(dt.getMonth()+1);};
+const money=n=>'Rs '+Number(n||0).toLocaleString('en-US');
+const DEF={a_name:'My Academy',logo:'',address:'',phone:'',theme:'#5b4b8a',dark:false,card_design:'classic'};
+let SET=Object.assign({},DEF,JSON.parse(localStorage.getItem('academy_settings')||'{}'));
+
+function saveSettings(){localStorage.setItem('academy_settings',JSON.stringify(SET));applyTheme();}
+function applyTheme(){
+  document.documentElement.style.setProperty('--accent',SET.theme);
+  document.documentElement.setAttribute('data-theme',SET.dark?'dark':'light');
+}
+function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#111;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;z-index:20';document.body.appendChild(d);setTimeout(()=>d.remove(),1500);}
+
+let db=null;
+const STORES=['students','classes','fees','attendance','exams','results','syllabus','sendups'];
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('academy_db',6);
+  r.onupgradeneeded=e=>{
+    const d=e.target.result;
+    STORES.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'});});
+  };
+  r.onsuccess=e=>{db=e.target.result;res();};
+  r.onerror=()=>rej(r.error);
+});}
+function put(store,obj){return new Promise((res,rej)=>{
+  const r=db.transaction(store,'readwrite').objectStore(store).put(obj);
+  r.onsuccess=()=>res(obj);r.onerror=()=>rej(r.error);
+});}
+function del(store,id){return new Promise((res,rej)=>{
+  const r=db.transaction(store,'readwrite').objectStore(store).delete(id);
+  r.onsuccess=()=>res();r.onerror=()=>rej(r.error);
+});}
+function all(store){return new Promise((res,rej)=>{
+  const r=db.transaction(store).objectStore(store).getAll();
+  r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);
+});}
+
+const S={students:[],classes:[],fees:[],attendance:[],exams:[],results:[],syllabus:[],sendups:[]};
+const cls=id=>S.classes.find(c=>c.id===id)||{};
+const activeStudents=()=>S.students.filter(s=>s.status!=='left'&&s.status!=='graduated');
+const netFee=f=>Number(f.amount||0)-Number(f.discount||0)+Number(f.fine||0);
+let PAGE='dashboard';
+let QUERY='';
+let FEES_MONTH=currentMonth();
+let ATT=null;
+let SENDUP_CLASS=null;
+let SENDUP_MONTHS=null;
+let CARD_STUDENT=null;
+let CARD_DESIGN='classic';
+
+function render(){
+  const p=PAGE==='settings'?settingsHTML():PAGE==='students'?studentsHTML():PAGE==='classes'?classesHTML():PAGE==='fees'?feesHTML():PAGE==='attendance'?attendanceHTML():PAGE==='results'?resultsHTML():PAGE==='more'?moreHTML():PAGE==='syllabus'?syllabusHTML():PAGE==='sendup'?sendupHTML():dashHTML();
+  $('app').innerHTML=
+    '<div class="topbar"><div><div class="muted">Hello</div><div class="aname">'+esc(SET.a_name)+'</div></div></div>'+
+    p+
+    '<div class="nav">'+
+    '<button class="'+(PAGE==='dashboard'?'on':'')+'" onclick="go(\'dashboard\')">Home</button>'+
+    '<button class="'+(PAGE==='students'?'on':'')+'" onclick="go(\'students\')">Students</button>'+
+    '<button class="'+(PAGE==='fees'?'on':'')+'" onclick="go(\'fees\')">Fees</button>'+
+    '<button class="'+(PAGE==='results'?'on':'')+'" onclick="go(\'results\')">Results</button>'+
+    '<button class="'+(['more','attendance','classes','syllabus','sendup','settings'].includes(PAGE)?'on':'')+'" onclick="go(\'more\')">More</button>'+
+    '</div>';
+  if(PAGE==='dashboard')setTimeout(drawCharts,40);
+}
+function go(p){PAGE=p;QUERY='';render();}
+
+/* ===== dashboard ===== */
+function dashHTML(){
+  const now=currentMonth();
+  const st=feesStats(now);
+  const today=todayStr();
+  const todayAtt=S.attendance.filter(a=>a.date===today);
+  const present=todayAtt.filter(a=>a.status==='P').length;
+  return '<div class="stats-grid">'+
+    '<div class="stat st1"><div class="lbl">Students</div><div class="val">'+activeStudents().length+'</div><div class="sub">'+S.classes.length+' classes</div></div>'+
+    '<div class="stat st2"><div class="lbl">Collected</div><div class="val">'+money(st.collected)+'</div><div class="sub">'+monthLabel(now)+'</div></div>'+
+    '<div class="stat st3"><div class="lbl">Pending</div><div class="val">'+money(st.pending)+'</div><div class="sub">'+monthLabel(now)+'</div></div>'+
+    '<div class="stat st4"><div class="lbl">Attendance</div><div class="val">'+present+'/'+todayAtt.length+'</div><div class="sub">today</div></div>'+
+  '</div>'+
+  '<div class="card"><b>Attendance — last 6 days</b><canvas id="attChart" style="width:100%;height:150px;display:block"></canvas></div>'+
+  '<div class="card"><b>Fees — '+monthLabel(now)+'</b><canvas id="feeChart" style="width:100%;height:150px;display:block"></canvas></div>'+
+  '<div class="card"><b>Monthly collection</b><canvas id="lineChart" style="width:100%;height:150px;display:block"></canvas></div>'+
+  '<div class="card"><div class="row"><b>Sendup</b><button class="btn sm" onclick="go(\'sendup\')">Open</button></div></div>'+
+  '<div class="footer">2027 HASSAN AULAKH | All Rights Reserved</div>';
+}
+
+function prepCanvas(cv){
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth||300,h=cv.clientHeight||150;
+  cv.width=w*dpr;cv.height=h*dpr;
+  const c=cv.getContext('2d');
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,w,h);
+  return {c,w,h};
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+function drawBar(cv,labels,values,color){
+  if(!cv)return;
+  const {c,w,h}=prepCanvas(cv);
+  const padL=30,padR=8,padT=10,padB=22;
+  const max=Math.max(100,...values,1);
+  const bw=(w-padL-padR)/Math.max(values.length,1);
+  const start=performance.now();
+  (function frame(t){
+    const p=Math.min(1,(t-start)/600);
+    const e=1-Math.pow(1-p,3);
+    c.clearRect(0,0,w,h);
+    c.strokeStyle='rgba(128,128,128,.18)';c.lineWidth=1;
+    for(let i=0;i<=4;i++){const y=padT+(h-padT-padB)*i/4;c.beginPath();c.moveTo(padL,y);c.lineTo(w-padR,y);c.stroke();}
+    c.fillStyle='#8a90a6';c.font='10px sans-serif';c.textAlign='right';
+    for(let i=0;i<=4;i++){const y=padT+(h-padT-padB)*i/4;c.fillText(Math.round(max*(4-i)/4),padL-4,y+3);}
+    values.forEach((v,i)=>{
+      const bh=(v/max)*(h-padT-padB)*e;
+      const x=padL+i*bw+bw*0.22;
+      const y=h-padB-bh;
+      c.fillStyle=color||'#7c6bb8';
+      rr(c,x,y,bw*0.56,Math.max(bh,0),5);c.fill();
+      c.fillStyle='#8a90a6';c.font='10px sans-serif';c.textAlign='center';
+      c.fillText(labels[i]||'',x+bw*0.28,h-6);
+    });
+    if(p<1)requestAnimationFrame(frame);
+  })(start);
+}
+
+function drawDonut(cv,parts){
+  if(!cv)return;
+  const {c,w,h}=prepCanvas(cv);
+  const cx=w*0.32,cy=h/2,R=Math.min(w*0.26,h*0.4),r=R*0.6;
+  const total=parts.reduce((s,p)=>s+p.value,0)||1;
+  const start=performance.now();
+  (function frame(t){
+    const p=Math.min(1,(t-start)/600);
+    const e=1-Math.pow(1-p,3);
+    c.clearRect(0,0,w,h);
+    let a=-Math.PI/2;
+    parts.forEach(pt=>{
+      const ang=(pt.value/total)*Math.PI*2*e;
+      c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R,a,a+ang);c.closePath();
+      c.fillStyle=pt.color;c.fill();
+      a+=ang;
+    });
+    c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);
+    c.fillStyle=getComputedStyle(document.body).backgroundColor;c.fill();
+    c.font='11px sans-serif';c.textAlign='left';
+    let ly=cy-parts.length*10;
+    parts.forEach(pt=>{
+      c.fillStyle=pt.color;c.fillRect(w*0.62,ly,9,9);
+      c.fillStyle='#8a90a6';c.fillText(pt.label+' '+money(pt.value),w*0.62+14,ly+8);
+      ly+=20;
+    });
+    if(p<1)requestAnimationFrame(frame);
+  })(start);
+}
+
+function drawLine(cv,labels,values,color){
+  if(!cv)return;
+  const {c,w,h}=prepCanvas(cv);
+  const padL=36,padR=10,padT=12,padB=22;
+  const max=Math.max(...values,1)*1.15;
+  const step=(w-padL-padR)/Math.max(values.length-1,1);
+  const base=h-padB;
+  const start=performance.now();
+  (function frame(t){
+    const p=Math.min(1,(t-start)/700);
+    const e=1-Math.pow(1-p,3);
+    c.clearRect(0,0,w,h);
+    c.strokeStyle='rgba(128,128,128,.18)';c.lineWidth=1;
+    for(let i=0;i<=3;i++){const y=padT+(h-padT-padB)*i/3;c.beginPath();c.moveTo(padL,y);c.lineTo(w-padR,y);c.stroke();}
+    const pts=values.map((v,i)=>({x:padL+i*step,y:base-(v/max)*(h-padT-padB)*e}));
+    c.beginPath();c.moveTo(pts[0].x,base);pts.forEach(pt=>c.lineTo(pt.x,pt.y));
+    c.lineTo(pts[pts.length-1].x,base);c.closePath();
+    c.fillStyle=(color||'#5b4b8a')+'22';c.fill();
+    c.beginPath();c.moveTo(pts[0].x,pts[0].y);pts.forEach(pt=>c.lineTo(pt.x,pt.y));
+    c.strokeStyle=color||'#5b4b8a';c.lineWidth=2.2;c.stroke();
+    pts.forEach(pt=>{c.beginPath();c.arc(pt.x,pt.y,3,0,Math.PI*2);c.fillStyle=color||'#5b4b8a';c.fill();});
+    c.fillStyle='#8a90a6';c.font='10px sans-serif';c.textAlign='center';
+    labels.forEach((l,i)=>c.fillText(l,padL+i*step,h-6));
+    if(p<1)requestAnimationFrame(frame);
+  })(start);
+}
+
+function drawCharts(){
+  const attCv=$('attChart');
+  if(attCv){
+    const dates=[...new Set(S.attendance.map(a=>a.date))].sort().slice(-6);
+    const labels=dates.length?dates.map(d=>d.slice(5)):['—'];
+    const vals=dates.length?dates.map(d=>{
+      const r=S.attendance.filter(a=>a.date===d);
+      return r.length?Math.round(r.filter(x=>x.status==='P').length/r.length*100):0;
+    }):[0];
+    drawBar(attCv,labels,vals,'#7c6bb8');
+  }
+  const feeCv=$('feeChart');
+  if(feeCv){
+    const now=currentMonth();
+    const st=feesStats(now);
+    drawDonut(feeCv,[
+      {label:'Collected',value:st.collected,color:'#22c55e'},
+      {label:'Pending',value:st.pending,color:'#f59e0b'}
+    ]);
+  }
+  const lineCv=$('lineChart');
+  if(lineCv){
+    const now=currentMonth();
+    const labels=[];const vals=[];
+    for(let i=5;i>=0;i--){
+      const m=monthShift(now,-i);
+      labels.push(monthShort(m));
+      let col=0;
+      S.fees.filter(f=>f.month===m&&f.paid).forEach(f=>{col+=netFee(f);});
+      vals.push(col);
+    }
+    drawLine(lineCv,labels,vals,'#5b4b8a');
+  }
+}
+
+/* ===== more ===== */
+function moreHTML(){
+  const items=[
+    ['attendance','Attendance'],
+    ['classes','Classes'],
+    ['syllabus','Syllabus'],
+    ['sendup','Sendup List'],
+    ['settings','Settings']
+  ];
+  return '<div class="card"><b>More</b></div>'+
+    '<div class="gridnav">'+items.map(i=>'<div class="gn" onclick="go(\''+i[0]+'\')">'+i[1]+'</div>').join('')+'</div>';
+}
+
+/* ===== students ===== */
+function studentsHTML(){
+  return '<div class="card"><div class="row"><b>Students ('+S.students.length+')</b><button class="btn sm" onclick="openStudent()">+ Add</button></div>'+
+  '<div style="margin-top:10px"><input class="input" placeholder="Search" oninput="setQuery(this.value)"></div></div>'+
+  '<div id="stuList">'+stuListHTML()+'</div>';
+}
+function stuListHTML(){
+  const q=QUERY.toLowerCase();
+  const list=S.students.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)))
+    .filter(s=>!q||[s.name,s.father_name,s.roll_no,s.cnic].some(x=>String(x||'').toLowerCase().includes(q)));
+  if(!list.length)return '<div class="card"><div class="muted">No students yet</div></div>';
+  return list.map(s=>{
+    const ini=String(s.name||'?').trim().slice(0,2).toUpperCase();
+    return '<div class="card" style="display:flex;gap:12px;align-items:center">'+
+      '<div class="avatar">'+esc(ini)+'</div>'+
+      '<div style="flex:1" onclick="openStudent(\''+s.id+'\')"><div style="font-weight:700">'+esc(s.name)+'</div>'+
+      '<div class="muted">'+esc(cls(s.class_id).name||'-')+' • Roll '+esc(s.roll_no||'-')+'</div></div>'+
+      '<button class="btn sm ghost" onclick="openCard(\''+s.id+'\')">Card</button>'+
+    '</div>';
+  }).join('');
+}
+function setQuery(v){QUERY=String(v||'');$('stuList').innerHTML=stuListHTML();}
+
+function openStudent(id){
+  const s=id?S.students.find(x=>x.id===id)||{}:{};
+  $('modalRoot').innerHTML='<div class="overlay" id="ov"><div class="sheet">'+
+    '<h2>'+(id?'Edit Student':'New Student')+'<button class="x" onclick="closeModal()">×</button></h2>'+
+    '<div class="grid2"><div><label>Name</label><input class="input" id="f_name" value="'+esc(s.name||'')+'"></div>'+
+    '<div><label>Father Name</label><input class="input" id="f_father" value="'+esc(s.father_name||'')+'"></div></div>'+
+    '<div class="grid2"><div><label>CNIC</label><input class="input" id="f_cnic" value="'+esc(s.cnic||'')+'"></div>'+
+    '<div><label>Roll No</label><input class="input" id="f_roll" value="'+esc(s.roll_no||'')+'"></div></div>'+
+    '<div class="grid2"><div><label>Class</label><select class="input" id="f_class">'+
+      S.classes.map(c=>'<option value="'+c.id+'"'+(s.class_id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+
+      '</select></div>'+
+    '<div><label>Status</label><select class="input" id="f_status">'+
+      ['active','left','graduated','suspended'].map(x=>'<option value="'+x+'"'+(s.status===x?' selected':'')+'>'+x+'</option>').join('')+
+    '</select></div></div>'+
+    '<div class="grid2"><div><label>Phone</label><input class="input" id="f_phone" value="'+esc(s.phone||'')+'"></div>'+
+    '<div><label>Admission</label><input class="input" type="date" id="f_adm" value="'+esc(s.admission_date||todayStr())+'"></div></div>'+
+    '<input type="hidden" id="f_id" value="'+esc(s.id||'')+'">'+
+    '<div style="display:flex;gap:8px;margin-top:14px">'+
+      '<button class="btn" onclick="saveStudent()">Save</button>'+
+      (id?'<button class="btn danger" onclick="delStudent(\''+s.id+'\')">Delete</button>':'')+
+    '</div></div></div>';
+  const ov=$('ov');ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
+}
+function closeModal(){$('modalRoot').innerHTML='';}
+async function saveStudent(){
+  const id=$('f_id').value;
+  const name=$('f_name').value.trim();
+  if(!name){toast('Name required');return;}
+  let s=id?S.students.find(x=>x.id===id):null;
+  if(!s){s={id:uid(),created_at:new Date().toISOString()};S.students.push(s);}
+  s.name=name;s.father_name=$('f_father').value.trim();s.cnic=$('f_cnic').value.trim();
+  s.roll_no=$('f_roll').value.trim();s.class_id=$('f_class').value||'';
+  s.status=$('f_status').value;s.phone=$('f_phone').value.trim();s.admission_date=$('f_adm').value;
+  await put('students',s);
+  closeModal();render();toast('Saved');
+}
+async function delStudent(id){
+  const s=S.students.find(x=>x.id===id);
+  if(!confirm('Delete '+(s?s.name:'')+'?'))return;
+  S.students=S.students.filter(x=>x.id!==id);
+  await del('students',id);
+  closeModal();render();toast('Deleted');
+}
+
+/* ===== student card ===== */
+function cardHTML(s,design){
+  const c=cls(s.class_id);
+  const logo=SET.logo?'<img src="'+SET.logo+'" style="height:30px">':'';
+  if(design==='modern'){
+    return '<div style="width:320px;border-radius:16px;background:linear-gradient(135deg,#1f1b3a,#5b4b8a);color:#fff;padding:16px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center">'+logo+
+      '<div style="font-size:10px;opacity:.85;text-align:right">'+esc(SET.a_name)+'</div></div>'+
+      '<div style="margin-top:10px;font-size:18px;font-weight:800">'+esc(s.name)+'</div>'+
+      '<div style="font-size:12px;opacity:.85">'+esc(s.father_name||'')+'</div>'+
+      '<div style="display:flex;gap:14px;margin-top:10px;font-size:10px">'+
+      '<div>CNIC<br><b>'+esc(s.cnic||'-')+'</b></div>'+
+      '<div>Roll<br><b>'+esc(s.roll_no||'-')+'</b></div>'+
+      '<div>Class<br><b>'+esc(c.name||'-')+'</b></div>'+
+      '</div></div>';
+  }
+  if(design==='minimal'){
+    return '<div style="width:320px;border-radius:12px;border:1px solid #ddd;background:#fff;color:#111;padding:16px">'+
+      '<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#666">'+esc(SET.a_name)+'</div>'+
+      '<div style="height:1px;background:#eee;margin:8px 0"></div>'+
+      '<div style="font-size:17px;font-weight:700">'+esc(s.name)+'</div>'+
+      '<div style="font-size:12px;color:#555">'+esc(s.father_name||'')+'</div>'+
+      '<div style="margin-top:8px;font-size:11px;color:#555">CNIC '+esc(s.cnic||'-')+' • Roll '+esc(s.roll_no||'-')+' • '+esc(c.name||'-')+'</div>'+
+      '</div>';
+  }
+  return '<div style="width:320px;border-radius:14px;background:#fff;border:2px solid #5b4b8a;padding:14px">'+
+    '<div style="display:flex;align-items:center;gap:8px">'+logo+
+    '<div style="font-weight:800;color:#5b4b8a">'+esc(SET.a_name)+'</div></div>'+
+    '<div style="height:2px;background:#5b4b8a;margin:8px 0"></div>'+
+    '<div style="font-size:17px;font-weight:800">'+esc(s.name)+'</div>'+
+    '<div style="font-size:12px">'+esc(s.father_name||'')+'</div>'+
+    '<div style="font-size:11px;margin-top:8px">CNIC: '+esc(s.cnic||'-')+' • Roll: '+esc(s.roll_no||'-')+' • Class: '+esc(c.name||'-')+'</div>'+
+    '</div>';
+}
+function openCard(id){
+  const s=S.students.find(x=>x.id===id);
+  if(!s){toast('Student not found');return;}
+  CARD_STUDENT=s;CARD_DESIGN=SET.card_design||'classic';
+  $('modalRoot').innerHTML='<div class="overlay" id="ov"><div class="sheet">'+
+    '<h2>Student Card<button class="x" onclick="closeModal()">×</button></h2>'+
+    '<div class="tabs" id="cardTabs">'+
+      ['classic','modern','minimal'].map(d=>'<button class="tb'+(d===CARD_DESIGN?' on':'')+'" onclick="setCardDesign(\''+d+'\')">'+d.charAt(0).toUpperCase()+d.slice(1)+'</button>').join('')+
+    '</div>'+
+    '<div id="cardWrap" style="display:flex;justify-content:center">'+cardHTML(s,CARD_DESIGN)+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:14px">'+
+      '<button class="btn" onclick="printCard()">Print</button>'+
+    '</div></div></div>';
+  const ov=$('ov');ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
+}
+function setCardDesign(d){
+  CARD_DESIGN=d;
+  document.querySelectorAll('#cardTabs .tb').forEach(b=>{
+    b.classList.toggle('on',b.textContent.toLowerCase()===d);
+  });
+  if(CARD_STUDENT)$('cardWrap').innerHTML=cardHTML(CARD_STUDENT,d);
+}
+function printCard(){
+  if(!CARD_STUDENT)return;
+  printHTML('<div class="sheetprint">'+cardHTML(CARD_STUDENT,CARD_DESIGN)+'</div>');
+}
+
+/* ===== classes ===== */
+function classesHTML(){
+  return '<div class="card"><div class="row"><b>Classes ('+S.classes.length+')</b><button class="btn sm" onclick="openClass()">+ Add</button></div></div>'+
+  (S.classes.length?S.classes.map(c=>{
+    const n=S.students.filter(s=>s.class_id===c.id).length;
+    return '<div class="card"><div class="row"><div><b>'+esc(c.name)+'</b><div class="muted">'+n+' students • '+money(c.monthly_fee)+'/month</div></div>'+
+      '<button class="btn sm ghost" onclick="openClass(\''+c.id+'\')">Edit</button></div></div>';
+  }).join(''):'<div class="card"><div class="muted">No classes yet</div></div>');
+}
+function openClass(id){
+  const c=id?cls(id):{};
+  $('modalRoot').innerHTML='<div class="overlay" id="ov"><div class="sheet">'+
+    '<h2>'+(id?'Edit Class':'New Class')+'<button class="x" onclick="closeModal()">×</button></h2>'+
+    '<label>Class name</label><input class="input" id="c_name" value="'+esc(c.name||'')+'">'+
+    '<label>Monthly fee</label><input class="input" type="number" id="c_fee" value="'+esc(c.monthly_fee||0)+'">'+
+    '<input type="hidden" id="c_id" value="'+esc(c.id||'')+'">'+
+    '<div style="display:flex;gap:8px;margin-top:14px">'+
+      '<button class="btn" onclick="saveClass()">Save</button>'+
+      (id?'<button class="btn danger" onclick="delClass(\''+c.id+'\')">Delete</button>':'')+
+    '</div></div></div>';
+  const ov=$('ov');ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
+}
+async function saveClass(){
+  const id=$('c_id').value;const name=$('c_name').value.trim();
+  if(!name){toast('Name required');return;}
+  let c=id?cls(id):null;
+  if(!c){c={id:uid()};S.classes.push(c);}
+  c.name=name;c.monthly_fee=Number($('c_fee').value||0);
+  await put('classes',c);
+  closeModal();render();toast('Saved');
+}
+async function delClass(id){
+  if(!confirm('Delete class?'))return;
+  S.classes=S.classes.filter(c=>c.id!==id);
+  await del('classes',id);
+  closeModal();render();toast('Deleted');
+}
+
+/* ===== fees ===== */
+function feesHTML(){
+  const m=FEES_MONTH;const st=feesStats(m);const studs=activeStudents();
+  return '<div class="card"><div class="row"><b>Fees</b><input class="input" style="width:150px" type="month" value="'+m+'" onchange="setFeeMonth(this.value)"></div>'+
+    '<div class="row" style="margin-top:8px"><div class="muted">Collected '+money(st.collected)+' • Pending '+money(st.pending)+'</div>'+
+    '<button class="btn sm" onclick="generateFees()">Generate</button></div></div>'+
+    '<div class="card"><div class="row"><b>Students</b><button class="btn sm ghost" onclick="bulkPaid()">Mark all paid</button></div></div>'+
+    '<div>'+(studs.length?studs.map(s=>{
+      const f=S.fees.find(x=>x.student_id===s.id&&x.month===m);
+      const paid=f&&f.paid;
+      return '<div class="card"><div class="row"><div><b>'+esc(s.name)+'</b><div class="muted">'+esc(cls(s.class_id).name||'-')+' • '+monthLabel(m)+'</div></div>'+
+        '<div style="text-align:right">'+(f?'<div style="font-weight:700">'+money(netFee(f))+'</div>'+
+        '<span class="chip '+(paid?'paid':'pend')+'" onclick="togglePaid(\''+f.id+'\')">'+(paid?'Paid':'Pending')+'</span>'
+        :'<span class="muted">not generated</span>')+'</div></div></div>';
+    }).join(''):'<div class="card"><div class="muted">No students</div></div>')+'</div>';
+}
+function feesStats(m){let collected=0,pending=0;S.fees.filter(f=>f.month===m).forEach(f=>{const n=netFee(f);if(f.paid)collected+=n;else pending+=n;});return{collected,pending};}
+function setFeeMonth(v){FEES_MONTH=v;render();}
+async function generateFees(){
+  const m=FEES_MONTH;
+  for(const s of activeStudents()){
+    if(!S.fees.some(f=>f.student_id===s.id&&f.month===m)){
+      const rec={id:uid(),student_id:s.id,month:m,amount:cls(s.class_id).monthly_fee||0,discount:0,fine:0,paid:false,paid_date:'',mode:'',note:'',receipt_no:'R-'+String(S.fees.length+1).padStart(3,'0')};
+      S.fees.push(rec);await put('fees',rec);
+    }
+  }
+  toast('Fees generated');render();
+}
+async function togglePaid(id){
+  const f=S.fees.find(x=>x.id===id);if(!f)return;
+  f.paid=!f.paid;f.paid_date=f.paid?todayStr():'';f.mode=f.paid?'cash':'';
+  await put('fees',f);render();
+}
+async function bulkPaid(){
+  const m=FEES_MONTH;
+  for(const f of S.fees.filter(x=>x.month===m&&!x.paid)){f.paid=true;f.paid_date=todayStr();f.mode='cash';await put('fees',f);}
+  toast('Marked all paid');render();
+}
+
+/* ===== attendance ===== */
+function attendanceHTML(){
+  return '<div class="card"><b>Attendance</b>'+
+    '<label>Class</label><select class="input" id="a_class">'+S.classes.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>'+
+    '<div class="grid2"><div><label>Date</label><input class="input" type="date" id="a_date" value="'+todayStr()+'"></div>'+
+    '<div><label>Subject</label><input class="input" id="a_sub" value="General"></div></div>'+
+    '<div style="margin-top:12px"><button class="btn" onclick="attLoad()">Load</button></div></div>'+
+    '<div id="attList">'+(ATT?attListHTML():'<div class="card"><div class="muted">Load dabao</div></div>')+'</div>';
+}
+function attListHTML(){
+  if(!ATT)return '';
+  const studs=activeStudents().filter(s=>s.class_id===ATT.class_id);
+  if(!studs.length)return '<div class="card"><div class="muted">No students</div></div>';
+  const present=studs.filter(s=>!ATT.marks[s.id]||ATT.marks[s.id].status==='P').length;
+  return '<div class="card"><div class="row"><b>'+studs.length+' students</b>'+
+    '<div><span class="muted">P '+present+' • A '+(studs.length-present)+'</span> <button class="btn sm" onclick="attSave()">Save</button></div></div></div>'+
+    studs.map(s=>{
+      const m=ATT.marks[s.id]||{status:'P',obtained:0};
+      const on=m.status==='P';
+      return '<div class="card"><div class="row"><div><b>'+esc(s.name)+'</b></div>'+
+        '<div style="display:flex;gap:6px;align-items:center">'+
+        '<input class="input mcell" type="number" value="'+(m.obtained||0)+'" onchange="attMark(\''+s.id+'\',this.value)">'+
+        '<button class="btn sm '+(on?'':'danger')+'" onclick="attToggle(\''+s.id+'\')">'+(on?'P':'A')+'</button>'+
+        '</div></div></div>';
+    }).join('');
+}
+function attLoad(){
+  const cid=$('a_class').value,date=$('a_date').value,sub=$('a_sub').value;
+  ATT={class_id:cid,date,subject:sub,marks:{}};
+  S.attendance.filter(a=>a.class_id===cid&&a.date===date&&a.subject===sub).forEach(a=>{
+    ATT.marks[a.student_id]={status:a.status,obtained:a.obtained||0};
+  });
+  render();
+}
+function attMark(id,v){if(!ATT)return;ATT.marks[id]=ATT.marks[id]||{status:'P'};ATT.marks[id].obtained=Number(v||0);}
+function attToggle(id){if(!ATT)return;const cur=ATT.marks[id]||{status:'P'};cur.status=cur.status==='P'?'A':'P';ATT.marks[id]=cur;render();}
+async function attSave(){
+  if(!ATT)return;
+  const studs=activeStudents().filter(s=>s.class_id===ATT.class_id);
+  for(const s of studs){
+    const m=ATT.marks[s.id]||{status:'P',obtained:0};
+    let a=S.attendance.find(x=>x.class_id===ATT.class_id&&x.date===ATT.date&&x.subject===ATT.subject&&x.student_id===s.id);
+    if(!a){a={id:uid(),class_id:ATT.class_id,date:ATT.date,subject:ATT.subject,student_id:s.id};S.attendance.push(a);}
+    a.status=m.status;a.obtained=m.obtained||0;
+    await put('attendance',a);
+  }
+  toast('Attendance saved');
+}
+
+/* ===== results ===== */
+function resultsHTML(){
+  return '<div class="card"><div class="row"><b>Exams ('+S.exams.length+')</b><button class="btn sm" onclick="openExam()">+ New</button></div></div>'+
+  (S.exams.length?S.exams.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(e=>{
+    return '<div class="card"><div class="row"><div><b>'+esc(e.name)+'</b><div class="muted">'+esc(cls(e.class_id).name||'')+' • '+esc(e.date||'')+'</div></div>'+
+      '<div style="display:flex;gap:6px"><button class="btn sm" onclick="marksEntry(\''+e.id+'\')">Marks</button>'+
+      '<button class="btn sm ghost" onclick="openExam(\''+e.id+'\')">Edit</button></div></div></div>';
+  }).join(''):'<div class="card"><div class="muted">No exams</div></div>');
+}
+function openExam(id){
+  const e=id?S.exams.find(x=>x.id===id):null;
+  const subs=e?e.subjects:[{name:'ENG',total:75},{name:'MATH',total:75}];
+  const subsText=subs.map(s=>s.name+' '+s.total).join('\n');
+  $('modalRoot').innerHTML='<div class="overlay" id="ov"><div class="sheet">'+
+    '<h2>'+(id?'Edit Exam':'New Exam')+'<button class="x" onclick="closeModal()">×</button></h2>'+
+    '<label>Name</label><input class="input" id="e_name" value="'+esc(e?e.name:'')+'">'+
+    '<label>Class</label><select class="input" id="e_class">'+
+      S.classes.map(c=>'<option value="'+c.id+'"'+(e&&e.class_id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+
+    '</select>'+
+    '<label>Date</label><input class="input" type="date" id="e_date" value="'+esc(e?e.date:todayStr())+'">'+
+    '<label>Subjects (NAME TOTAL)</label><textarea class="input" id="e_sub" rows="5">'+esc(subsText)+'</textarea>'+
+    '<input type="hidden" id="e_id" value="'+esc(e?e.id:'')+'">'+
+    '<div style="display:flex;gap:8px;margin-top:14px">'+
+      '<button class="btn" onclick="saveExam()">Save</button>'+
+      (id?'<button class="btn danger" onclick="delExam(\''+e.id+'\')">Delete</button>':'')+
+    '</div></div></div>';
+  const ov=$('ov');ov.addEventListener('click',e2=>{if(e2.target===ov)closeModal();});
+}
+async function saveExam(){
+  const id=$('e_id').value;const name=$('e_name').value.trim();
+  if(!name){toast('Name required');return;}
+  const subs=$('e_sub').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const p=l.split(/\s+/);return{name:p[0],total:Number(p[1]||100)};
+  });
+  if(!subs.length){toast('Subjects required');return;}
+  let e=id?S.exams.find(x=>x.id===id):null;
+  if(!e){e={id:uid()};S.exams.push(e);}
+  e.name=name;e.class_id=$('e_class').value;e.date=$('e_date').value;e.subjects=subs;
+  await put('exams',e);
+  closeModal();render();toast('Saved');
+}
+async function delExam(id){
+  if(!confirm('Delete exam?'))return;
+  S.exams=S.exams.filter(e=>e.id!==id);
+  await del('exams',id);
+  const toDel=S.results.filter(r=>r.exam_id===id);
+  for(const r of toDel)await del('results',r.id);
+  S.results=S.results.filter(r=>r.exam_id!==id);
+  closeModal();render();toast('Deleted');
+}
+function marksEntry(examId){
+  const e=S.exams.find(x=>x.id===examId);if(!e)return;
+  const studs=activeStudents().filter(s=>s.class_id===e.class_id);
+  const rows=studs.map(s=>{
+    const r=S.results.find(x=>x.exam_id===examId&&x.student_id===s.id)||{marks:{}};
+    return '<tr><td class="left">'+esc(s.name)+'</td>'+e.subjects.map(sub=>{
+      const id='m_'+encodeURIComponent(s.id)+'_'+encodeURIComponent(sub.name);
+      return '<td><input class="input" style="width:50px;padding:4px" type="number" id="'+id+'" value="'+esc((r.marks||{})[sub.name]||0)+'"></td>';
+    }).join('')+'</tr>';
+  }).join('');
+  const head='<tr><th>Name</th>'+e.subjects.map(sub=>'<th>'+esc(sub.name)+'<br><small>'+sub.total+'</small></th>').join('')+'</tr>';
+  $('modalRoot').innerHTML='<div class="overlay" id="ov"><div class="sheet">'+
+    '<h2>'+esc(e.name)+'<button class="x" onclick="closeModal()">×</button></h2>'+
+    '<div style="overflow:auto"><table class="tbl"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div style="margin-top:12px;display:flex;gap:8px">'+
+    '<button class="btn" onclick="saveMarks(\''+examId+'\')">Save</button>'+
+    '<button class="btn ghost" onclick="showResult(\''+examId+'\')">Sheet</button></div>'+
+    '</div></div>';
+  const ov=$('ov');ov.addEventListener('click',e2=>{if(e2.target===ov)closeModal();});
+}
+async function saveMarks(examId){
+  const e=S.exams.find(x=>x.id===examId);if(!e)return;
+  const studs=activeStudents().filter(s=>s.class_id===e.class_id);
+  for(const s of studs){
+    let r=S.results.find(x=>x.exam_id===examId&&x.student_id===s.id);
+    if(!r){r={id:uid(),exam_id:examId,student_id:s.id,marks:{}};S.results.push(r);}
+    r.marks=r.marks||{};
+    e.subjects.forEach(sub=>{
+      const inp=$('m_'+encodeURIComponent(s.id)+'_'+encodeURIComponent(sub.name));
+      if(inp)r.marks[sub.name]=Number(inp.value||0);
+    });
+    await put('results',r);
+  }
+  toast('Marks saved');
+}
+function resultData(examId){
+  const e=S.exams.find(x=>x.id===examId);if(!e)return null;
+  const studs=activeStudents().filter(s=>s.class_id===e.class_id);
+  const rows=studs.map(s=>{
+    const r=S.results.find(x=>x.exam_id===examId&&x.student_id===s.id)||{marks:{}};
+    let ob=0;e.subjects.forEach(sub=>{ob+=Number(r.marks[sub.name]||0);});
+    const tot=e.subjects.reduce((a,b)=>a+Number(b.total||0),0);
+    return {student:s,marks:r.marks||{},obtained:ob,total:tot,pct:tot?ob/tot*100:0};
+  }).sort((a,b)=>b.obtained-a.obtained);
+  let pos=0,prev=-1;
+  rows.forEach((row,i)=>{if(row.obtained!==prev){pos=i+1;prev=row.obtained;}row.position=pos;});
+  return {exam:e,rows};
+}
+function showResult(examId){
+  const dd=resultData(examId);if(!dd)return;
+  const e=dd.exam;
+  const head='<tr><th>Sr</th><th>Name</th><th>Father</th>'+e.subjects.map(s=>'<th>'+esc(s.name)+'</th>').join('')+'<th>Obt</th><th>Total</th><th>%</th><th>Pos</th></tr>';
+  const body=dd.rows.map((r,i)=>{
+    return '<tr><td>'+(i+1)+'</td><td class="left">'+esc(r.student.name)+'</td><td class="left">'+esc(r.student.father_name||'')+'</td>'+
+      e.subjects.map(s=>'<td>'+esc(r.marks[s.name]!=null?r.marks[s.name]:'-')+'</td>').join('')+
+      '<td>'+r.obtained+'</td><td>'+r.total+'</td><td>'+r.pct.toFixed(1)+'%</td><td>'+r.position+'</td></tr>';
+  }).join('');
+  $('modalRoot').innerHTML='<div class="overlay" id="ov"><div class="sheet">'+
+    '<h2>'+esc(e.name)+'<button class="x" onclick="closeModal()">×</button></h2>'+
+    '<div style="overflow:auto"><table class="tbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+
+    '<div style="margin-top:12px;display:flex;gap:8px">'+
+    '<button class="btn" onclick="printResult(\''+examId+'\')">Print</button>'+
+    '<button class="btn ghost" onclick="marksEntry(\''+examId+'\')">Back</button></div>'+
+    '</div></div>';
+  const ov=$('ov');ov.addEventListener('click',e2=>{if(e2.target===ov)closeModal();});
+}
+function printResult(examId){
+  const dd=resultData(examId);if(!dd)return;
+  const e=dd.exam;
+  const head1='<tr><th rowspan="2">Sr</th><th rowspan="2">Student Name</th><th rowspan="2">Father Name</th><th colspan="'+e.subjects.length+'">Subjects</th><th colspan="5">Result</th></tr>';
+  const head2='<tr>'+e.subjects.map(s=>'<th>'+esc(s.name)+'('+s.total+')</th>').join('')+'<th>Obt</th><th>Total</th><th>%</th><th>Pos</th><th>Remarks</th></tr>';
+  const body=dd.rows.map((r,i)=>{
+    return '<tr><td>'+(i+1)+'</td><td class="left">'+esc(r.student.name)+'</td><td class="left">'+esc(r.student.father_name||'')+'</td>'+
+      e.subjects.map(s=>'<td>'+esc(r.marks[s.name]!=null?r.marks[s.name]:'-')+'</td>').join('')+
+      '<td>'+r.obtained+'</td><td>'+r.total+'</td><td>'+r.pct.toFixed(2)+'%</td><td>'+r.position+'</td><td>'+(r.pct>=40?'Pass':'Fail')+'</td></tr>';
+  }).join('');
+  printHTML('<div class="sheetprint">'+sheetHeader('Class '+esc(cls(e.class_id).name||'')+' — '+esc(e.name))+
+    '<table class="ptbl"><thead>'+head1+head2+'</thead><tbody>'+body+'</tbody></table></div>');
+}
+
+/* ===== syllabus ===== */
+function syllabusHTML(){
+  return '<div class="card"><div class="row"><b>Syllabus ('+S.syllabus.length+')</b><button class="btn sm" onclick="openSyl()">+ Add</button></div></div>'+
+  (S.syllabus.length?S.syllabus.map(s=>{
+    return '<div class="card"><div class="row"><div><b>'+esc(cls(s.class_id).name||'')+' • '+esc(s.subject)+'</b>'+
+      '<div class="muted">'+esc((s.topics||[]).join(', ').slice(0,80))+'</div></div>'+
+      '<div style="display:flex;gap:6px"><button class="btn sm ghost" onclick="openSyl(\''+s.id+'\')">Edit</button>'+
+      '<button class="btn sm" onclick="printSyl(\''+s.id+'\')">Print</button></div></div></div>';
+  }).join(''):'<div class="card"><div class="muted">No syllabus yet</div></div>');
+}
+function openSyl(id){
+  const s=id?S.syllabus.find(x=>x.id===id):null;
+  $('modalRoot').innerHTML='<div class="overlay" id="ov"><div class="sheet">'+
+    '<h2>'+(id?'Edit Syllabus':'New Syllabus')+'<button class="x" onclick="closeModal()">×</button></h2>'+
+    '<label>Class</label><select class="input" id="sy_class">'+
+      S.classes.map(c=>'<option value="'+c.id+'"'+(s&&s.class_id===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+
+    '</select>'+
+    '<label>Subject</label><input class="input" id="sy_sub" value="'+esc(s?s.subject:'')+'">'+
+    '<label>Topics (ek line pe ek)</label><textarea class="input" id="sy_top" rows="6">'+esc(s?(s.topics||[]).join('\n'):'')+'</textarea>'+
+    '<input type="hidden" id="sy_id" value="'+esc(s?s.id:'')+'">'+
+    '<div style="display:flex;gap:8px;margin-top:14px">'+
+      '<button class="btn" onclick="saveSyl()">Save</button>'+
+      (id?'<button class="btn danger" onclick="delSyl(\''+s.id+'\')">Delete</button>':'')+
+    '</div></div></div>';
+  const ov=$('ov');ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
+}
+async function saveSyl(){
+  const id=$('sy_id').value;
+  let s=id?S.syllabus.find(x=>x.id===id):null;
+  if(!s){s={id:uid()};S.syllabus.push(s);}
+  s.class_id=$('sy_class').value;
+  s.subject=$('sy_sub').value.trim();
+  s.topics=$('sy_top').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!s.subject){toast('Subject required');return;}
+  await put('syllabus',s);
+  closeModal();render();toast('Saved');
+}
+async function delSyl(id){
+  if(!confirm('Delete?'))return;
+  S.syllabus=S.syllabus.filter(x=>x.id!==id);
+  await del('syllabus',id);
+  closeModal();render();toast('Deleted');
+}
+function printSyl(id){
+  const s=S.syllabus.find(x=>x.id===id);if(!s)return;
+  printHTML('<div class="sheetprint">'+sheetHeader('Syllabus — '+esc(cls(s.class_id).name||'')+' • '+esc(s.subject))+
+    '<ol style="font-size:13px">'+s.topics.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol></div>');
+}
+
+/* ===== sendup ===== */
+function sendupMonths(){
+  if(SENDUP_MONTHS)return SENDUP_MONTHS;
+  const arr=[];const d=new Date();
+  for(let i=5;i>=0;i--){
+    const dt=new Date(d.getFullYear(),d.getMonth()-i,1);
+    arr.push(dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'));
+  }
+  SENDUP_MONTHS=arr;return arr;
+}
+function sendupHTML(){
+  if(!S.classes.length)return '<div class="card"><div class="muted">Add classes first</div></div>';
+  const cid=SENDUP_CLASS||S.classes[0].id;SENDUP_CLASS=cid;
+  const months=sendupMonths();
+  const studs=activeStudents().filter(s=>s.class_id===cid);
+  return '<div class="card"><b>Sendup List</b>'+
+    '<label>Class</label><select class="input" onchange="sendupSetClass(this.value)">'+
+      S.classes.map(c=>'<option value="'+c.id+'"'+(c.id===cid?' selected':'')+'>'+esc(c.name)+'</option>').join('')+
+    '</select>'+
+    '<div class="muted" style="margin-top:8px">'+months.map(m=>monthLabel(m)).join(' • ')+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:10px">'+
+      '<button class="btn sm" onclick="sendupPrint()">Print</button>'+
+      '<button class="btn sm ghost" onclick="sendupSave()">Save</button>'+
+    '</div></div>'+
+    '<div class="card" style="overflow:auto"><table class="tbl"><thead><tr>'+
+    '<th>Sr</th><th>Name</th>'+months.map(m=>'<th>'+monthShort(m)+'</th>').join('')+'<th>Note</th>'+
+    '</tr></thead><tbody>'+
+    (studs.length?studs.map((s,i)=>{
+      return '<tr><td>'+(i+1)+'</td><td class="left">'+esc(s.name)+'</td>'+
+        months.map(m=>{
+          const f=S.fees.find(x=>x.student_id===s.id&&x.month===m);
+          const v=f&&f.paid?netFee(f):'';
+          return '<td><input class="input" style="width:56px;padding:3px" type="number" data-su="'+s.id+'_'+m+'" value="'+v+'"></td>';
+        }).join('')+
+        '<td><input class="input" style="width:90px;padding:3px" data-sn="'+s.id+'" placeholder="note"></td>'+
+      '</tr>';
+    }).join(''):'<tr><td colspan="'+(months.length+3)+'" class="muted">No students</td></tr>')+
+    '</tbody></table></div>';
+}
+function sendupSetClass(v){SENDUP_CLASS=v;render();}
+function sendupRead(){
+  const cid=SENDUP_CLASS;const months=sendupMonths();
+  const studs=activeStudents().filter(s=>s.class_id===cid);
+  const rows=studs.map(s=>{
+    const values={};
+    months.forEach(m=>{
+      const inp=document.querySelector('[data-su="'+s.id+'_'+m+'"]');
+      if(inp)values[m]=Number(inp.value||0);
+    });
+    const noteInp=document.querySelector('[data-sn="'+s.id+'"]');
+    return {student_id:s.id,values,note:noteInp?noteInp.value:''};
+  });
+  return {class_id:cid,months:months.slice(),rows};
+}
+function sendupPrint(){
+  const d=sendupRead();
+  const studs=activeStudents().filter(s=>s.class_id===d.class_id);
+  const head='<tr><th>Sr</th><th>Student</th><th>Father</th>'+d.months.map(m=>'<th>'+monthShort(m)+'</th>').join('')+'<th>Total</th><th>Note</th></tr>';
+  const body=d.rows.map((r,i)=>{
+    let tot=0;d.months.forEach(m=>{tot+=Number(r.values[m]||0);});
+    const s=studs.find(x=>x.id===r.student_id);
+    return '<tr><td>'+(i+1)+'</td><td class="left">'+esc(s?s.name:'')+'</td><td class="left">'+esc(s?s.father_name||'':'')+'</td>'+
+      d.months.map(m=>'<td>'+(r.values[m]||'—')+'</td>').join('')+
+      '<td>'+tot+'</td><td>'+esc(r.note||'')+'</td></tr>';
+  }).join('');
+  printHTML('<div class="sheetprint">'+sheetHeader('Sendup / Fee List — '+esc(cls(d.class_id).name||''))+
+    '<table class="ptbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>');
+}
+async function sendupSave(){
+  const d=sendupRead();
+  const existing=S.sendups.find(x=>x.class_id===d.class_id);
+  if(existing){
+    existing.months=d.months;existing.rows=d.rows;existing.created_at=new Date().toISOString();
+    await put('sendups',existing);
+  } else {
+    d.id=uid();d.created_at=new Date().toISOString();
+    await put('sendups',d);S.sendups.push(d);
+  }
+  toast('Sendup saved');
+}
+
+/* ===== print helpers ===== */
+function sheetHeader(subtitle){
+  return '<div class="sheethead">'+
+    (SET.logo?'<img src="'+SET.logo+'" style="height:50px">':'')+
+    '<h1>'+esc(SET.a_name).toUpperCase()+'</h1>'+
+    (SET.address?'<div class="sheetsub">'+esc(SET.address)+'</div>':'')+
+    (SET.phone?'<div class="sheetsub">'+esc(SET.phone)+'</div>':'')+
+    '<div class="sheetsub" style="font-weight:700;margin-top:3px">'+esc(subtitle)+'</div>'+
+  '</div>';
+}
+function printHTML(html){
+  $('printArea').innerHTML=html;
+  if(window.AndroidBridge){setTimeout(function(){try{AndroidBridge.print();}catch(e){}},200);}else{setTimeout(function(){window.print();},150);}
+}
+
+/* ===== settings ===== */
+function settingsHTML(){
+  return '<div class="card"><b>Academy</b>'+
+    '<label>Academy name</label><input class="input" id="s_name" value="'+esc(SET.a_name)+'">'+
+    '<label>Address</label><input class="input" id="s_addr" value="'+esc(SET.address||'')+'">'+
+    '<label>Phone</label><input class="input" id="s_phone" value="'+esc(SET.phone||'')+'">'+
+    '<label>Logo (sheet pe aayega)</label><input type="file" accept="image/*" onchange="uploadLogo(this)">'+
+    '<div style="margin-top:8px">'+(SET.logo?'<img src="'+SET.logo+'" style="height:44px">':'<span class="muted">No logo</span>')+'</div>'+
+    '<label>Default card design</label><select class="input" id="s_card">'+
+      ['classic','modern','minimal'].map(d=>'<option value="'+d+'"'+((SET.card_design||'classic')===d?' selected':'')+'>'+d.charAt(0).toUpperCase()+d.slice(1)+'</option>').join('')+
+    '</select>'+
+    '<label>Theme color</label><input type="color" class="input" id="s_theme" value="'+SET.theme+'">'+
+    '<label>Dark mode</label><select class="input" id="s_dark"><option value="0"'+(SET.dark?'':' selected')+'>Off</option><option value="1"'+(SET.dark?' selected':'')+'>On</option></select>'+
+    '<div style="margin-top:12px"><button class="btn" onclick="saveSettingsUI()">Save</button></div>'+
+  '</div>'+
+  '<div class="card"><b>Backup</b>'+
+    '<div class="muted" style="margin-bottom:10px">Poora data ek JSON file mein. Uninstall ke baad bhi restore ho jayega.</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button class="btn" onclick="downloadBackup()">Download backup</button>'+
+      '<button class="btn ghost" onclick="pickBackup()">Restore backup</button>'+
+    '</div>'+
+    '<input type="file" id="backupFile" accept=".json" style="display:none" onchange="restoreBackup(this.files[0])">'+
+  '</div>';
+}
+function saveSettingsUI(){
+  SET.a_name=$('s_name').value.trim()||'My Academy';
+  SET.address=$('s_addr').value.trim();
+  SET.phone=$('s_phone').value.trim();
+  SET.card_design=$('s_card').value;
+  SET.theme=$('s_theme').value;
+  SET.dark=$('s_dark').value==='1';
+  saveSettings();toast('Saved');render();
+}
+function uploadLogo(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.size>300000){toast('Image too large (<300KB)');return;}
+  const rd=new FileReader();
+  rd.onload=()=>{SET.logo=rd.result;saveSettings();render();toast('Logo saved');};
+  rd.readAsDataURL(f);
+}
+function downloadBackup(){
+  const data={
+    version:1,
+    exported_at:new Date().toISOString(),
+    settings:SET,
+    students:S.students,classes:S.classes,fees:S.fees,
+    attendance:S.attendance,exams:S.exams,results:S.results,
+    syllabus:S.syllabus,sendups:S.sendups
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='academy-backup-'+todayStr()+'.json';
+  a.click();
+  localStorage.setItem('last_backup',todayStr());
+  toast('Backup downloaded');
+}
+function pickBackup(){$('backupFile').click();}
+async function restoreBackup(file){
+  if(!file)return;
+  const rd=new FileReader();
+  rd.onload=async()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      if(data.settings){SET=Object.assign({},DEF,data.settings);saveSettings();}
+      const stores=['students','classes','fees','attendance','exams','results','syllabus','sendups'];
+      for(const store of stores){
+        if(Array.isArray(data[store])){
+          for(const item of data[store])await put(store,item);
+          S[store]=await all(store);
+        }
+      }
+      render();toast('Restored');
+    }catch(e){toast('Invalid backup file');}
+  };
+  rd.readAsText(file);
+}
+
+Object.assign(window,{go,setQuery,openStudent,closeModal,saveStudent,delStudent,openCard,setCardDesign,printCard,openClass,saveClass,delClass,setFeeMonth,generateFees,togglePaid,bulkPaid,attLoad,attMark,attToggle,attSave,openExam,saveExam,delExam,marksEntry,saveMarks,showResult,printResult,openSyl,saveSyl,delSyl,printSyl,sendupSetClass,sendupPrint,sendupSave,saveSettingsUI,uploadLogo,downloadBackup,pickBackup,restoreBackup});
+
+(async()=>{
+  await openDB();
+  S.students=await all('students');
+  S.classes=await all('classes');
+  S.fees=await all('fees');
+  S.attendance=await all('attendance');
+  S.exams=await all('exams');
+  S.results=await all('results');
+  S.syllabus=await all('syllabus');
+  S.sendups=await all('sendups');
+  applyTheme();
+  render();
+})();
+</script>
+<script>(function(){if(!window.AndroidBridge)return;window.downloadBackup=function(){var data={version:1,exported_at:new Date().toISOString(),settings:SET,students:S.students,classes:S.classes,fees:S.fees,attendance:S.attendance,exams:S.exams,results:S.results,syllabus:S.syllabus,sendups:S.sendups};var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});var rd=new FileReader();rd.onload=function(){var st=String(rd.result);var b64=st.slice(st.indexOf(",")+1);try{AndroidBridge.saveFile("academy-backup-"+todayStr()+".json","application/json",b64);}catch(e){}};rd.readAsDataURL(blob);localStorage.setItem("last_backup",todayStr());toast("Backup downloaded");};})();</script></body>
+</html>
