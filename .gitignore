@@ -1,6 +1,3 @@
-node_modules/
-android/build/
-android/assets/
-android/res/
+build/
 academy.apk
-*.log
+node_modules/

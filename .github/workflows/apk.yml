@@ -1,12 +1,12 @@
 name: Build APK
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  apk:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,30 +14,40 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v4
-      - name: Install SDK
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
+      - name: Get QR library
+        run: |
+          mkdir -p /tmp/qr && cd /tmp/qr && npm init -y > /dev/null && npm i qrcode-generator@2.0.4
+          cp node_modules/qrcode-generator/dist/qrcode.js "$GITHUB_WORKSPACE/www/js/qrcode.js"
+      - name: Check files
+        run: bash tools/check.sh
       - name: Build APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
         run: bash android/build.sh
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - name: Save signing key (first run only)
+        run: |
+          if [ -n "$(git status --porcelain keystore)" ]; then
+            git config user.name "github-actions"
+            git config user.email "actions@users.noreply.github.com"
+            git add keystore
+            git commit -m "Add signing key"
+            git push
+          fi
+      - uses: actions/upload-artifact@v4
         with:
           name: academy-apk
           path: academy.apk
       - name: Create release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" academy.apk --title "Academy $TAG" --notes "Auto build" || true
-      - name: Commit keystore if new
-        run: |
-          if ! git ls-files --error-unmatch android/academy.keystore >/dev/null 2>&1; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add android/academy.keystore
-            git commit -m "add keystore [skip ci]" || true
-            git push || true
-          fi
+          gh release create "v1.0.${{ github.run_number }}" academy.apk \
+            --title "Merit Academy v1.0.${{ github.run_number }}" \
+            --notes "Download academy.apk and install it on your phone."
