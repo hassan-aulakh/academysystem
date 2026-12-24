@@ -2,8 +2,8 @@
 [data-theme=dark]{--bg:linear-gradient(160deg,#0b0a1f 0%,#0d1230 50%,#07161a 100%);--tx:#f3f2ff;--mu:#b4b2d6;--gl:rgba(255,255,255,.07);--bd:rgba(255,255,255,.14);--sh:0 8px 30px rgba(0,0,0,.4);--in:rgba(255,255,255,.08);--inb:rgba(255,255,255,.22);--chip:rgba(255,255,255,.1);--chx:#cfcaff;--ok:#3ddc97;--okb:rgba(61,220,151,.16);--bad:#ff8a8a;--badb:rgba(255,138,138,.16);--wr:#ffa45c;--wrb:rgba(255,164,92,.16);--nav:rgba(22,20,50,.9);--ln:rgba(255,255,255,.12)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f6eefe}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic","Noto Nastaliq Urdu",sans-serif;color:var(--tx);font-size:14px}
-[dir=rtl] body{font-family:"Noto Naskh Arabic","Noto Nastaliq Urdu",system-ui,sans-serif}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic",sans-serif;color:var(--tx);font-size:14px}
+[dir=rtl] body{font-family:"Noto Naskh Arabic","Plus Jakarta Sans",system-ui,sans-serif;line-height:1.55}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top)}
 #top{display:flex;align-items:center;gap:8px;padding:14px 14px 8px}
 #top h1{flex:1;margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -59,9 +59,9 @@ input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--ac);box-shad
 #toast.on{opacity:1}
 #splash{position:fixed;inset:0;z-index:100;background:linear-gradient(170deg,#120d33,#1f1659 50%,#0c1d3a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s}
 #splash.out{opacity:0;pointer-events:none}
-#splash .nm{font-size:23px;font-weight:800;letter-spacing:2px;text-align:center;line-height:30px}
+#splash .nm{font-family:Cinzel,"Plus Jakarta Sans",serif;font-size:23px;font-weight:800;letter-spacing:2px;text-align:center;line-height:30px}
 #splash .ct{font-size:14px;font-weight:700;letter-spacing:8px;color:#d9d4ff;margin-top:8px}
-#splash .lg{width:130px;height:130px;border-radius:65px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(143,131,255,.5);animation:pu 1.6s infinite}
+#splash .lg{width:150px;height:150px;border-radius:75px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(143,131,255,.5);animation:pu 1.6s infinite}
 #splash .ft{position:absolute;bottom:34px;font-size:12px;color:#c9c4f0;text-align:center}
 @keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(143,131,255,.45)}50%{box-shadow:0 0 0 26px rgba(143,131,255,0)}}
 .lock{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
@@ -87,4 +87,38 @@ table.t input.tx{width:120px}
 .cw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #printRoot{display:none}
 @media print{html,body{overflow:visible!important;height:auto!important;background:#fff!important}#app,#ov,#toast,#splash,.lock{display:none!important}#printRoot{display:block!important}#printRoot .pg{page-break-after:always;break-after:page}#printRoot .pg:last-child{page-break-after:auto}}
+
+/* spacing fixes: nothing sticks to the next block */
+.cw{margin-bottom:12px}.cw:last-child{margin-bottom:0}.g .cw:last-child,.li .cw{margin-bottom:0}
+.grid2,.grid3{margin-bottom:12px}.g>.grid2:last-child,.g>.grid3:last-child{margin-bottom:0}
+.g>h3{margin-bottom:12px}.g>*+h3{margin-top:14px}
+.btn,.chip{flex:none;max-width:100%}.btn svg.i{flex:none}
+.li>div,.row>div{min-width:0}.li b,.row>b{overflow-wrap:anywhere}
+.stat{min-height:96px;overflow:hidden}.stat .v{overflow-wrap:anywhere;line-height:1.15}
+.tile{min-width:0;padding:12px 4px}.tile span{line-height:1.2}
+#top h1{min-width:0}
+input.in,select.in{margin-bottom:0}
+.fl{gap:0 10px}.sc-x{margin-bottom:12px}
+#view>.chip,#view>.cw+.cw{margin-top:0}
+.g .li:first-of-type{padding-top:2px}
+@media (max-width:360px){.btn.sm{padding:0 11px;font-size:12px}.chip{padding:0 11px}}
+/* chart motion (plays when a page opens; not on every refresh) */
+.anm{animation-duration:.9s;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both}
+.noanim .anm{animation:none!important}
+.anm.bg{transform-box:fill-box;transform-origin:50% 100%;animation-name:bgrow}
+.anm.dw{stroke-dasharray:1;animation-name:dwline;animation-duration:1.3s}
+.anm.fi2{animation-name:fadein;animation-delay:.5s}
+.anm.pp{transform-box:fill-box;transform-origin:center;animation-name:popin;animation-duration:.5s}
+.anm.dn{animation-name:dnsweep;animation-duration:1s}
+.anm.wg{transform-origin:0 50%;animation-name:wgrow}
+[dir=rtl] .anm.wg{transform-origin:100% 50%}
+@keyframes bgrow{from{transform:scaleY(0);opacity:.2}to{transform:none;opacity:1}}
+@keyframes dwline{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fadein{from{opacity:0}}
+@keyframes popin{0%{transform:scale(0)}70%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes dnsweep{from{stroke-dasharray:0 var(--c)}}
+@keyframes wgrow{from{transform:scaleX(0)}to{transform:none}}
+.g,.stat{animation:rise .45s both}
+.noanim .g,.noanim .stat{animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

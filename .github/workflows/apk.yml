@@ -25,6 +25,8 @@ jobs:
         run: |
           mkdir -p /tmp/qr && cd /tmp/qr && npm init -y > /dev/null && npm i qrcode-generator@2.0.4
           cp node_modules/qrcode-generator/dist/qrcode.js "$GITHUB_WORKSPACE/www/js/qrcode.js"
+      - name: Get fonts
+        run: bash tools/fonts.sh
       - name: Check files
         run: bash tools/check.sh
       - name: Build APK

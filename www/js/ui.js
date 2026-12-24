@@ -13,6 +13,7 @@
     var top = '<button class="ib" data-a="' + (o.back ? 'back' : 'menu') + '">' + A.ic(o.back ? 'back' : 'menu') + '</button><h1>' + A.esc(A.t(o.t || '')) + '</h1>' + (o.a || '') +
       '<button class="ib" data-a="theme">' + A.ic(A.dark ? 'sun' : 'moon') + '</button>';
     A.$('#top').innerHTML = top;
+    document.body.classList.toggle('noanim', !!r.keepScroll);
     var v = A.$('#view'); var sc = v.scrollTop; v.innerHTML = o.h + '<div class="mu" style="text-align:center;font-size:11px;margin:18px 0">' + A.footer() + '</div>';
     if (r.keepScroll) v.scrollTop = sc; else v.scrollTop = 0; r.keepScroll = 0;
     var nv = A.$('#nav'), top1 = r.v;

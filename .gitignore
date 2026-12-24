@@ -1,3 +1,5 @@
 build/
 academy.apk
 node_modules/
+www/fonts/
+www/js/qrcode.js

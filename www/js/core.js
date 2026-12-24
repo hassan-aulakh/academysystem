@@ -70,7 +70,7 @@
     var s = m >= 3 ? y + '-' + String(y + 1).slice(2) : (y - 1) + '-' + String(y).slice(2);
     return {
       name: 'MERIT SCIENCE ACADEMY LAYYAH', short: 'Merit Science Academy', city: 'Layyah', address: 'Layyah, Punjab', phone: '', phone2: '', email: '', map: '',
-      session: s, principal: '', desig: 'Principal', sign: '', stamp: '', logo: '1', logos: [], accent: '#6c5ce7', theme: 'light', lang: 'en',
+      session: s, principal: '', desig: 'Principal', sign: '', stamp: '', logo: 'm', logos: [], pphone: '', docStyle: 1, docFont: '', accent: '#6c5ce7', theme: 'light', lang: 'en',
       pin: '', ppin: '', passPct: 40, subjPct: 33, autoHol: true, bkDays: 7, lastBk: 0,
       grades: [{ m: 80, g: 'A+' }, { m: 70, g: 'A' }, { m: 60, g: 'B' }, { m: 50, g: 'C' }, { m: 40, g: 'D' }, { m: 0, g: 'F' }],
       feeItems: [{ n: 'Monthly fee', a: 0 }, { n: 'Monthly test fee', a: 300 }, { n: 'Send-up fee', a: 1500 }, { n: 'Board form fee', a: 3000 }, { n: 'Admission fee', a: 0 }],
@@ -82,7 +82,7 @@
 
   A.load = function () {
     return db.open().then(function () {
-      return Promise.all(STORES.map(function (s) { return db.all(s).then(function (r) { A.D[s] = r; }); }).concat([db.rq(db.st('kv').get('cfg')).then(function (r) { A.cfg = Object.assign(A.defCfg(), r ? r.v : {}); })]));
+      return Promise.all(STORES.map(function (s) { return db.all(s).then(function (r) { A.D[s] = r; }); }).concat([db.rq(db.st('kv').get('cfg')).then(function (r) { A.cfg = Object.assign(A.defCfg(), r ? r.v : {}); if (A.cfg.logo === '1' && !A.cfg.lgm) { A.cfg.logo = 'm'; A.cfg.lgm = 1; } })]));
     }).then(function () {
       if (!A.D.classes.length) {
         return A.saveMany('classes', [{ id: 'c9', name: '9th', fee: 4500, next: 'c10' }, { id: 'c10', name: '10th', fee: 4500, next: '' }]);
@@ -158,14 +158,36 @@
     '2': function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><defs><linearGradient id="gl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><polygon points="60,4 110,32 110,88 60,116 10,88 10,32" fill="url(#gl2)"/><polygon points="60,13 102,37 102,83 60,107 18,83 18,37" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/><text x="60" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="56" font-weight="800" fill="#fff">M</text><path d="M32 92 Q60 108 88 92" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/><circle cx="88" cy="92" r="3.5" fill="#fff"/></svg>'; },
     '3': function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><defs><linearGradient id="gl3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#e2521d"/></linearGradient></defs><path d="M60 6 L108 22 V62 C108 90 86 108 60 116 C34 108 12 90 12 62 V22 Z" fill="url(#gl3)"/><path d="M60 14 L100 27 V62 C100 85 82 100 60 107 C38 100 20 85 20 62 V27 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><polygon points="60,32 66.17,49.51 84.73,49.97 69.99,61.24 75.28,79.03 60,68.5 44.72,79.03 50.01,61.24 35.27,49.97 53.83,49.51" fill="#fff"/><path d="M36 92 Q60 82 84 92 V99 Q60 89 36 99Z" fill="#fff" fill-opacity=".92"/></svg>'; }
   };
+
+  function badge(a, b, g, emb) { // navy/gold style badge with ring text; '@@' is replaced with a unique suffix
+    return function (s) {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 136"><defs><linearGradient id="gb@@" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient><linearGradient id="gg@@" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="' + g + '"/><stop offset="1" stop-color="#b8860b"/></linearGradient><path id="ta@@" d="M 21 58 A 39 39 0 0 1 99 58"/><path id="tb@@" d="M 14 58 A 46 46 0 0 0 106 58"/></defs>' +
+        '<circle cx="60" cy="58" r="56" fill="url(#gg@@)"/><circle cx="60" cy="58" r="53" fill="url(#gb@@)"/><circle cx="60" cy="58" r="33" fill="#fff"/><circle cx="60" cy="58" r="33" fill="none" stroke="url(#gg@@)" stroke-width="2.2"/>' +
+        '<text font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="13" fill="#fff" letter-spacing="2.2"><textPath href="#ta@@" startOffset="50%" text-anchor="middle">MERIT</textPath></text>' +
+        '<text font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="9.4" fill="#fff" letter-spacing="1.1"><textPath href="#tb@@" startOffset="50%" text-anchor="middle">SCIENCE ACADEMY</textPath></text>' +
+        '<polygon points="60,27 62,32 67.5,32.3 63.2,35.7 64.7,41 60,38 55.3,41 56.8,35.7 52.5,32.3 58,32" fill="url(#gg@@)"/>' + emb(a, b, g) +
+        '<path d="M10 112 L26 108 L26 126 L10 128 L16 120Z M110 112 L94 108 L94 126 L110 128 L104 120Z" fill="' + b + '"/><path d="M22 106 Q60 119 98 106 L98 123 Q60 136 22 123Z" fill="url(#gg@@)"/><path d="M25 108.5 Q60 120.5 95 108.5 L95 120.5 Q60 132.5 25 120.5Z" fill="' + a + '"/>' +
+        '<text x="60" y="123" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="9.5" fill="#fff" letter-spacing="2">LAYYAH</text></svg>';
+    };
+  }
+  function laurel(c) { var l = ''; for (var i = 0; i < 6; i++) { var y = 48 + i * 4.6; l += '<ellipse cx="' + (35.5 - i * .5) + '" cy="' + y + '" rx="3.6" ry="1.5" transform="rotate(-38 ' + (35.5 - i * .5) + ' ' + y + ')" fill="' + c + '"/><ellipse cx="' + (84.5 + i * .5) + '" cy="' + y + '" rx="3.6" ry="1.5" transform="rotate(38 ' + (84.5 + i * .5) + ' ' + y + ')" fill="' + c + '"/>'; } return l; }
+  var EMB = {
+    b1: function (a, b, g) { return laurel('#1e7a3c') + '<path d="M60 44 L76 49 L60 54 L44 49Z" fill="' + a + '"/><path d="M50 51 V56 Q60 60 70 56 V51 L60 54Z" fill="' + b + '"/><path d="M45 62 Q53 59 60 63 Q67 59 75 62 V74 Q67 71 60 75 Q53 71 45 74Z" fill="' + a + '"/><path d="M60 63 V75" stroke="#fff" stroke-width="1.2"/><path d="M47 64 Q53 62 58 65 M62 65 Q67 62 73 64" stroke="url(#gg@@)" stroke-width="1.4" fill="none"/>'; },
+    b2: function (a, b, g) { return laurel('#1e7a3c') + '<g fill="none" stroke="' + a + '" stroke-width="2.4"><ellipse cx="60" cy="58" rx="19" ry="7.5"/><ellipse cx="60" cy="58" rx="19" ry="7.5" transform="rotate(60 60 58)"/><ellipse cx="60" cy="58" rx="19" ry="7.5" transform="rotate(120 60 58)"/></g><circle cx="60" cy="58" r="3.6" fill="' + g + '"/>'; },
+    b3: function (a, b, g) { return '<path d="M44 50 Q52 44 60 50 Q68 44 76 50 V72 Q68 66 60 72 Q52 66 44 72Z" fill="' + a + '"/><path d="M60 50 V72" stroke="#fff" stroke-width="1.5"/><path d="M60 40 L63 47 H57Z" fill="' + g + '"/><circle cx="60" cy="38" r="3" fill="' + g + '"/><path d="M48 55 H57 M48 60 H57 M63 55 H72 M63 60 H72" stroke="#fff" stroke-width="1.3"/>'; }
+  };
+  LG.b1 = badge('#0b2a6b', '#12388f', '#e0a800', EMB.b1);
+  LG.b2 = badge('#6a0f2a', '#8e1740', '#e0a800', EMB.b2);
+  LG.b3 = badge('#0b5d4b', '#0f7a62', '#e0a800', EMB.b3);
+  LG.m = function (s) { return '<img src="' + (A.LOGO_M || '') + '" width="' + s + '" height="' + s + '" style="width:' + s + 'px;height:' + s + 'px;object-fit:contain">'; };
   var lgn = 0;
-  A.logoSvg = function (id, s) { var n = 'g' + (++lgn); return (LG[id] || LG['1'])(s).replace(/gl(\d)/g, function (m, d) { return 'gl' + d + n; }); };
+  A.logoSvg = function (id, s) { if (id === 'm') return LG.m(s); var n = 'g' + (++lgn); return (LG[id] || LG['m'])(s).replace(/gl(\d)/g, function (m, d) { return 'gl' + d + n; }).replace(/@@/g, n); };
   A.logo = function (s) {
     var id = A.cfg.logo, c = (A.cfg.logos || []).find(function (x) { return x.id === id; });
     if (c) return '<img src="' + c.data + '" width="' + s + '" height="' + s + '" style="width:' + s + 'px;height:' + s + 'px;object-fit:cover;border-radius:50%">';
     return A.logoSvg(id, s);
   };
-  A.logoOpts = function () { return ['1', '2', '3'].concat((A.cfg.logos || []).map(function (x) { return x.id; })); };
+  A.logoOpts = function () { return ['m', 'b1', 'b2', 'b3', '1', '2', '3'].concat((A.cfg.logos || []).map(function (x) { return x.id; })); };
   A.atom = function (col, s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/><path d="M12 12h.01" stroke-width="3.6"/></svg>'; };
   A.footer = function () { return '© ' + new Date().getFullYear() + ' HASSAN AULAKH | ' + A.t('All Rights Reserved'); };
 

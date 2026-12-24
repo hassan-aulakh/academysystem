@@ -125,7 +125,11 @@ www/js/ui.js          screens, forms, sheets, PIN lock
 www/js/charts.js      SVG charts
 www/js/pdf.js         PDF/PNG engine (no libraries)
 www/js/docs.js        challan, receipt, result, slip templates
-www/js/v1.js..v4.js   dashboard/students, fees/attendance, results/sheets/cards, staff/profit/settings
+www/js/v1.js..v5.js   dashboard/students, fees/attendance, results/sheets/cards, staff/profit/settings, award list + auto-fill
+www/js/docstyle.js    10 sheet styles + fonts
+www/js/logo.js        academy logo (base64)
+www/css/fonts.css     font-face (fonts tools/fonts.sh se aate hain)
+tools/fonts.sh        fonts download (build ke waqt)
 www/js/i18n.js        Urdu translations
 www/js/boot.js        start-up
 android/              manifest, MainActivity (WebView), ShareProvider, build.sh, icon generator
@@ -135,6 +139,14 @@ tools/check.sh        file + syntax check
 Build tools: GitHub Actions `checkout@v4`, `setup-java@v4` (Temurin 17), `setup-node@v4`, `upload-artifact@v4`,
 Android SDK platform 34 / build-tools 34.0.0, `qrcode-generator@2.0.4` (QR, MIT licence) npm se build ke waqt aata hai.
 Package: `com.merit.academy`, minSdk 24 (Android 7+).
+
+## 8b. Naye features (update)
+- Har sheet (challan, result, slip, award list, attendance...) ke **10 styles** + 12 fonts; preview mein chips se badlein.
+- Preview mein **Edit sheet** dabayen: kisi bhi text par tap karke badlein; A-/A+, B/I/U. Share/Save/Print/Image mein edit shamil hota hai.
+- Sheets > **Award list / Attendance sheet** aur **New sheet from class (auto fill)**: class chunen, naam + walid ka naam khud aa jata hai.
+- Logos: asli academy logo + 3 naye badge; Settings > Logo se badlein ya apna upload karein.
+- ID card: principal ka number (Settings > Profile > Principal phone), student CNIC/B-Form, poora academy naam.
+- Fonts git mein nahi hote; GitHub Actions ka "Get fonts" step npm se laata hai.
 
 ## 9. Code update karna
 Koi file badalni ho to naya piece paste karein (`cat > file <<'__EOF__'`), phir:
